@@ -6,7 +6,7 @@ from typing import Literal
 
 import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from src.analyst.analysis.aggregate import group_by, time_trend, top_n
@@ -45,6 +45,10 @@ def dashboard():
     return HTMLResponse(Path(__file__).with_name("demo.html").read_text(encoding="utf-8"),
                         headers={"Cache-Control": "no-store"})
 
+@app.get("/demo/sample.csv", include_in_schema=False)
+def sample_csv():
+    return Response(SAMPLE, media_type="text/csv", headers={"Content-Disposition": "attachment; filename=sample-sales.csv"})
+
 @app.get("/health")
 def health():
     return {"status": "ok", "mode": "stateless-guided-demo"}
@@ -56,6 +60,9 @@ async def profile(file: UploadFile | None = File(None)):
     # Exclude text statistics, which may repeat long cell values.
     data.pop("stats", None)
     data["numeric_columns"] = list(frame.select_dtypes(include="number").columns)
+    data['missing_cells'] = int(frame.isna().sum().sum())
+    data['duplicate_rows'] = int(frame.duplicated().sum())
+    data['types'] = {str(col): str(dtype) for col, dtype in frame.dtypes.items()}
     return data
 
 @app.post("/demo/analyze")

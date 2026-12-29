@@ -24,3 +24,7 @@ Open http://127.0.0.1:8000/ for the local dashboard. For a containerized local d
 ## Vercel portfolio demo
 
 Import this repository at the root with the FastAPI preset (Python 3.12). The root `app.py` serves a separate stateless guided demo with sample data, CSV profiling, grouped totals, time trends and ranked categories using the original Pandas functions. Use `uvicorn app:app` locally. No environment variables, Groq key, database or object storage are needed. CSVs are bounded to 512 KB, 5000 rows and 40 columns and are not saved. The public demo has no dataset-ID routes and does not call an LLM. The original local Groq workflow remains as documented above. Do not submit confidential data; public compute usage is subject to hosting quotas.
+
+### DataLens showcase
+
+The hosted UI automatically profiles the sample and runs a grouped analysis. Upload a CSV, review missing and duplicate values, switch between grouped, trend and ranked calculations, view a result chart, and download the results. The guided hosted workflow does not call an LLM.

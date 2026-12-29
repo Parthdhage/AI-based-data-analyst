@@ -25,3 +25,14 @@ def test_local_storage_routes_not_public():
     assert client.post("/upload").status_code == 404
     assert client.get("/").status_code == 200
     assert client.post("/demo/analyze", data={"category":"region","value_column":"region"}).status_code == 422
+
+
+def test_data_quality_and_sample_download():
+    r = client.post("/demo/profile", files={"file": ("quality.csv", b"category,value\na,2\na,2\nb,\n")})
+    assert r.status_code == 200
+    assert r.json()["missing_cells"] == 1
+    assert r.json()["duplicate_rows"] == 1
+    assert "value" in r.json()["types"]
+    s = client.get("/demo/sample.csv")
+    assert s.status_code == 200
+    assert b"date,region,revenue,orders" in s.content
