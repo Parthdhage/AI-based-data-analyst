@@ -23,8 +23,13 @@ Open http://127.0.0.1:8000/ for the local dashboard. For a containerized local d
 
 ## Vercel portfolio demo
 
-Import this repository at the root with the FastAPI preset (Python 3.12). The root `app.py` serves a separate stateless guided demo with sample data, CSV profiling, grouped totals, time trends and ranked categories using the original Pandas functions. Use `uvicorn app:app` locally. No environment variables, Groq key, database or object storage are needed. CSVs are bounded to 512 KB, 5000 rows and 40 columns and are not saved. The public demo has no dataset-ID routes and does not call an LLM. The original local Groq workflow remains as documented above. Do not submit confidential data; public compute usage is subject to hosting quotas.
+Import this repository at the root with the FastAPI preset (Python 3.12). The root `app.py` serves a separate stateless guided demo with sample data, CSV profiling, grouped totals, time trends and ranked categories using the original Pandas functions. Use `uvicorn app:app` locally. No environment variables, Groq key, database or object storage are needed. CSVs are bounded to 512 KB, 5000 rows and 40 columns and are not saved. The public demo has no dataset-ID routes. Its optional Groq planner is disabled unless explicitly configured. The original local Groq workflow remains as documented above. Do not submit confidential data; public compute usage is subject to hosting quotas.
 
 ### DataLens showcase
 
-The hosted UI automatically profiles the sample and runs a grouped analysis. Upload a CSV, review missing and duplicate values, switch between grouped, trend and ranked calculations, view a result chart, and download the results. The guided hosted workflow does not call an LLM.
+The hosted UI automatically profiles the sample and runs a grouped analysis. Upload a CSV, review missing and duplicate values, switch between grouped, trend and ranked calculations, view a result chart, and download the results. The guided workflow does not call an LLM.
+
+
+## Optional hosted Groq thinker
+
+Configure `GROQ_API_KEY` and `DATALENS_AI_ACCESS_CODE` as server-side Vercel Production environment variables, then redeploy. Optionally set `GROQ_MODEL` (default: llama-3.3-70b-versatile). Never put an API key into client-side code or GitHub. The access code restricts use of the shared provider quota; share it only with intended demo users. For a fully public AI endpoint, add durable rate limiting and billing limits first. Each request sends only the question and dataset schema (column names, row count, numeric columns) to Groq, and runs a single validated Pandas operation. If the key or access code is absent, guided analysis remains public and functional.

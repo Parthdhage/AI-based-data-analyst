@@ -36,3 +36,26 @@ def test_data_quality_and_sample_download():
     s = client.get("/demo/sample.csv")
     assert s.status_code == 200
     assert b"date,region,revenue,orders" in s.content
+
+
+def test_groq_is_optional_and_plan_is_bounded(monkeypatch):
+    import app as module
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("DATALENS_AI_ACCESS_CODE", raising=False)
+    assert client.get("/demo/ai-status").json() == {"available": False}
+    assert client.post("/demo/ask", data={"question": "Revenue by region", "access_code": "test"}).status_code == 503
+    monkeypatch.setenv("GROQ_API_KEY", "test-only")
+    monkeypatch.setenv("DATALENS_AI_ACCESS_CODE", "test-code")
+    assert client.get("/demo/ai-status").json() == {"available": True}
+    assert client.post("/demo/ask", data={"question": "Revenue by region", "access_code": "wrong"}).status_code == 403
+    def fake_plan(question, schema):
+        assert "rows" in schema and "numeric_columns" in schema
+        assert set(schema) == {"rows", "columns", "numeric_columns"}
+        return "group_by", {"group_column": "region", "value_column": "revenue", "how": "sum"}
+    monkeypatch.setattr(module, "groq_plan", fake_plan)
+    r = client.post("/demo/ask", data={"question": "Revenue by region", "access_code": "test-code"})
+    assert r.status_code == 200
+    assert r.json()["result"]["West"] == 2750
+    assert r.json()["plan"]["operation"] == "group_by"
+    monkeypatch.setattr(module, "groq_plan", lambda *args: ("top_n", {"group_column": "region", "value_column": "revenue", "how": "sum", "n": 10000, "direction": "top"}))
+    assert client.post("/demo/ask", data={"question": "Rank", "access_code": "test-code"}).status_code == 422
