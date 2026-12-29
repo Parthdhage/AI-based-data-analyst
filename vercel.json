@@ -1,0 +1,9 @@
+{
+  "framework": "fastapi",
+  "functions": {
+    "app.py": {
+      "includeFiles": "demo.html",
+      "excludeFiles": "{tests/**,anaconda_projects/**,docs/**,uploads/**}"
+    }
+  }
+}
