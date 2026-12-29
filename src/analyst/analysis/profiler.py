@@ -1,15 +1,14 @@
-import  pandas as pd
+import json
+import pandas as pd
+
 def profile_dataset(df: pd.DataFrame) -> dict:
-    
-    rows, columns = df.shape
-    if(columns == 0):
+    if not len(df.columns):
         raise ValueError("No columns present")
-    info = df.describe().to_dict()
-    missing = df.isna().sum().to_dict()
-    unique_values = df.nunique().to_dict()
-    return{
-        "rows": rows,
-        "columns": columns,
-        "stats": info,
-        "missing": missing,
-        "unique_values": unique_values}
+    # JSON conversion replaces NaN and infinity with null.
+    stats = json.loads(df.describe(include="all").to_json())
+    return {
+        "rows": len(df), "columns": len(df.columns),
+        "column_names": list(df.columns), "stats": stats,
+        "missing": df.isna().sum().to_dict(),
+        "unique_values": df.nunique().to_dict(),
+    }

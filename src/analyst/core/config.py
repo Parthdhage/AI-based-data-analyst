@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     max_upload_mb: int = 50
     environment: Literal["development", "production"] = "development"
     log_level: str = "INFO"
-    groq_api_key: str
+    groq_api_key: str = ""
     groq_model: str = "llama-3.3-70b-versatile"
 
     @property
