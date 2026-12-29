@@ -28,7 +28,7 @@ def time_trend(df, date_column, value_column, how, freq) -> dict:
 	    raise ValueError(f"Frequency {freq} not valid")
 
     df2 = df.copy()
-    df2[date_column] = pd.to_datetime(df2[date_column])
+    df2[date_column] = pd.to_datetime(df2[date_column], errors='coerce')
 
     grouped = getattr(df2.groupby(df2[date_column].dt.to_period(freq))[value_column], how)().to_dict()
 

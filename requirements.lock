@@ -1,4 +1,4 @@
--e git+https://github.com/Parthdhage/AI-based-data-analyst.git@888287b92e46cbc41551a7b0fec29687b59b0ee8#egg=analyst
+-e .
 annotated-doc==0.0.5
 annotated-types==0.8.0
 anyio==4.14.2

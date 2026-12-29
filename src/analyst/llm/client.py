@@ -1,20 +1,13 @@
 from analyst.core.config import settings
 
-from groq import Groq
-
-client = Groq(api_key = settings.groq_api_key)
+def get_client():
+    if not settings.groq_api_key:
+        raise RuntimeError("Configure GROQ_API_KEY to use question planning.")
+    from groq import Groq
+    return Groq(api_key=settings.groq_api_key, timeout=30, max_retries=1)
 
 def complete(prompt: str) -> str:
-    
-
-    chat_completion = client.chat.completions.create(
-        messages=[
-            {
-                "role": "user",
-                "content": prompt,
-            }
-        ],
-        model=settings.groq_model,
+    result = get_client().chat.completions.create(
+        messages=[{"role": "user", "content": prompt}], model=settings.groq_model
     )
-
-    return chat_completion.choices[0].message.content
+    return result.choices[0].message.content

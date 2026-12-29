@@ -14,6 +14,7 @@ def save_upload(file_bytes: bytes, label:str | None = None) -> str:
 	if label and label_check(label):
 		raise ValueError("Name Already Exists")
 	data_uid = str(uuid.uuid4())
+	settings.upload_dir.mkdir(parents=True, exist_ok=True)
 	path = settings.upload_dir/ f"{data_uid}.csv"
 	meta_path = settings.upload_dir / f"{data_uid}.json"
 	path.write_bytes(file_bytes)
@@ -23,7 +24,11 @@ def save_upload(file_bytes: bytes, label:str | None = None) -> str:
 
 
 def load_dataset(data_uid: str) -> pd.DataFrame:
-    path = settings.upload_dir/ f"{data_uid}.csv"
+    try:
+        data_uid = str(uuid.UUID(data_uid))
+    except (ValueError, AttributeError, TypeError) as error:
+        raise FileNotFoundError("Dataset not found") from error
+    path = settings.upload_dir / f"{data_uid}.csv"
 
     if not path.exists():
         raise FileNotFoundError(f"Dataset not found: {data_uid}")

@@ -67,7 +67,7 @@ TIME_TREND_TOOL =  {
                         "M for monthly, Q for quarterly, Y for yearly."
             },
           },
-          "required":["group_column", "value_column", "how", "freq"],
+          "required":["date_column", "value_column", "how", "freq"],
         }
       }
     }
@@ -124,7 +124,7 @@ TOP_N_TOOL = {
                     ),
                 },
             },
-            "required": ["date_column", "value_column", "how", "freq"],
+            "required": ["group_column", "value_column", "how", "n", "direction"],
         },
     },
 }

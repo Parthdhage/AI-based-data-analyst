@@ -1,6 +1,6 @@
 import json
 
-from analyst.llm.client import client
+from analyst.llm.client import get_client
 from analyst.llm.tools import TOOLS
 from analyst.core.config import settings
 
@@ -11,7 +11,7 @@ SYSTEM = (
 )
 
 def plan(question: str, profile: dict) -> dict:
-    response = client.chat.completions.create(
+    response = get_client().chat.completions.create(
         model=settings.groq_model,
         messages=[
     {"role": "system", "content": SYSTEM},
